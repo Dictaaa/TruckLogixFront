@@ -35,6 +35,28 @@ export class Payroll implements OnInit {
 
   monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
+  search = '';
+
+  /**
+   * Conductores que se muestran en la tabla:
+   *  - Solo activos. Un inactivo se sigue mostrando únicamente si ya tiene
+   *    nómina en esta quincena, para no perder el historial ni descuadrar el total.
+   *  - Filtrados por nombre o documento (sin distinguir mayúsculas ni tildes).
+   */
+  get visibleDrivers(): any[] {
+    const q = this.normalize(this.search);
+    return this.drivers.filter(d => {
+      const isActive = d.active === undefined || d.active === null || d.active === true || d.active === 1;
+      if (!isActive && !this.entryForDriver(d.id)) return false;
+      if (!q) return true;
+      return this.normalize(d.name).includes(q) || String(d.document ?? '').includes(q);
+    });
+  }
+
+  private normalize(v: any): string {
+    return String(v ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  }
+
   get isPaid(): boolean { return this.period?.status === 'pagado'; }
   get totalPaid(): number { return this.entries.reduce((s, e) => s + Number(e.total_pay || 0), 0); }
 

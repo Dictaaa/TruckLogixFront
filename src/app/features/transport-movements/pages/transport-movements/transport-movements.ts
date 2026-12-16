@@ -122,6 +122,9 @@ export class TransportMovementsComponent implements OnInit {
     { key: 'afiliado', label: 'Afiliado' },
     { key: 'auxiliarTransporte', label: 'Auxiliar Transporte' },
     { key: 'transporteComida', label: 'T. y Comida', format: 'currency' },
+    { key: 'peajes', label: 'Peajes', format: 'currency', sortable: true },
+    { key: 'cargue', label: 'Cargue', format: 'currency', sortable: true },
+    { key: 'descargue', label: 'Descargue', format: 'currency', sortable: true },
     { key: 'observacion', label: 'Observación' },
   ];
 
@@ -403,6 +406,9 @@ export class TransportMovementsComponent implements OnInit {
       afiliado: trip.affiliate?.name || '',
       auxiliarTransporte: trip.transportAssistant?.name || '',
       transporteComida: Number(trip.transport_food_value || 0),
+      peajes: Number(trip.toll_value || 0),
+      cargue: Number(trip.loading_value || 0),
+      descargue: Number(trip.unloading_value || 0),
       observacion: trip.observations || '',
     };
   }

@@ -240,6 +240,19 @@
   }
 }
 
+// En nómina el buscador va solo (sin selector de columna pegado)
+.payroll-search {
+  flex: 0 1 420px;
+
+  .form-control { border-radius: var(--radius-sm); }
+}
+
+.empty-cell {
+  padding: 24px 12px;
+  text-align: center;
+  color: var(--text-dim);
+}
+
 .btn-filter {
   height: 38px;
   font-weight: 600;

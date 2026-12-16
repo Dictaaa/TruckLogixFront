@@ -25,6 +25,17 @@
     }
   </div>
 
+  <!-- ═══ Búsqueda ═══ -->
+  <div class="bill-toolbar">
+    <div class="input-icon-wrap bill-search payroll-search">
+      <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" class="form-control has-icon" placeholder="Buscar conductor por nombre o documento…"
+        [(ngModel)]="search" aria-label="Buscar conductor">
+    </div>
+  </div>
+
   <!-- ═══ Tabla de conductores ═══ -->
   <section class="table-section">
     <div class="table-wrapper">
@@ -48,7 +59,7 @@
               </td>
             </tr>
           } @else {
-            @for (d of drivers; track d.id) {
+            @for (d of visibleDrivers; track d.id) {
               <tr>
                 <td>{{ d.name }}</td>
                 <td class="mono">{{ entryForDriver(d.id)?.days_worked ?? '—' }}</td>
@@ -57,6 +68,12 @@
                   <button type="button" class="btn-filter" (click)="openDriverPayroll(d)">
                     {{ entryForDriver(d.id) ? (isPaid ? 'Ver' : 'Editar') : 'Generar nómina' }}
                   </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="empty-cell">
+                  {{ search ? 'Ningún conductor coincide con la búsqueda.' : 'No hay conductores activos.' }}
                 </td>
               </tr>
             }

@@ -18,6 +18,9 @@ export interface Movement {
   afiliado: string;
   auxiliarTransporte: string;
   transporteComida: number;
+  peajes?: number;
+  cargue?: number;
+  descargue?: number;
   observacion: string;
   fechaEnvioFacturar: string;
 }

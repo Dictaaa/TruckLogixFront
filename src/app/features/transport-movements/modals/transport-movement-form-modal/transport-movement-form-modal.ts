@@ -82,6 +82,7 @@ export class TransportMovementFormModalComponent implements OnInit {
   fieldErrors: Record<string, boolean> = {};
 
   get isEdit(): boolean { return !!this.data?.id; }
+  get isRegional(): boolean { return this.form.tipoServicio === 'regional'; }
 
   form = {
     fecha: '',
@@ -102,6 +103,9 @@ export class TransportMovementFormModalComponent implements OnInit {
     flete: 0,
     comisionPagada: 0,
     transporteComida: 0,
+    peajes: null as number | null,   // solo regional, opcional
+    cargue: null as number | null,   // solo regional
+    descargue: null as number | null, // solo regional
     citaPerdida: false,
     observacion: '',
     fechaFacturar: '',
@@ -337,6 +341,9 @@ export class TransportMovementFormModalComponent implements OnInit {
     this.form.flete = Number(d.freight_value || 0);
     this.form.comisionPagada = Number(d.commission_paid || 0);
     this.form.transporteComida = Number(d.transport_food_value || 0);
+    this.form.peajes = d.toll_value != null ? Number(d.toll_value) : null;
+    this.form.cargue = d.loading_value != null ? Number(d.loading_value) : null;
+    this.form.descargue = d.unloading_value != null ? Number(d.unloading_value) : null;
     this.form.citaPerdida = d.missed_appointment ?? false;   // ← esta
     this.form.observacion = d.observations ?? '';
     this.form.fechaFacturar = d.invoice_send_date ?? '';
@@ -395,6 +402,11 @@ export class TransportMovementFormModalComponent implements OnInit {
       observations: this.form.observacion || null,
       invoice_send_date: this.form.fechaFacturar || null,
       service_type: this.form.tipoServicio || null,
+      // Peajes, cargue y descargue solo se guardan si el servicio es regional;
+      // si cambian a local/nacional se limpian.
+      toll_value: this.isRegional ? this.moneyOrNull(this.form.peajes) : null,
+      loading_value: this.isRegional ? this.moneyOrNull(this.form.cargue) : null,
+      unloading_value: this.isRegional ? this.moneyOrNull(this.form.descargue) : null,
     };
 
     const request$ = this.isEdit
@@ -413,6 +425,12 @@ export class TransportMovementFormModalComponent implements OnInit {
         console.error(err);
       }
     });
+  }
+
+  private moneyOrNull(v: any): number | null {
+    if (v === null || v === undefined || v === '') return null;
+    const n = Number(v);
+    return isNaN(n) || n < 0 ? null : n;
   }
 
   private getWeek(date: Date): number {

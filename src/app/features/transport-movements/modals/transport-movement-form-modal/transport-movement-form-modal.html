@@ -282,6 +282,36 @@
                 </div>
             </div>
 
+            <!-- Peajes, Cargue y Descargue — SOLO visibles cuando es regional -->
+            <ng-container *ngIf="isRegional">
+                <div class="form-group">
+                    <label class="form-label">Peajes (total) <span class="optional">opcional</span></label>
+                    <div class="input-currency-wrap">
+                        <span class="currency-prefix">$</span>
+                        <input type="number" class="form-control has-prefix" [(ngModel)]="form.peajes" min="0"
+                            placeholder="0">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Cargue</label>
+                    <div class="input-currency-wrap">
+                        <span class="currency-prefix">$</span>
+                        <input type="number" class="form-control has-prefix" [(ngModel)]="form.cargue" min="0"
+                            placeholder="0">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Descargue</label>
+                    <div class="input-currency-wrap">
+                        <span class="currency-prefix">$</span>
+                        <input type="number" class="form-control has-prefix" [(ngModel)]="form.descargue" min="0"
+                            placeholder="0">
+                    </div>
+                </div>
+            </ng-container>
+
             <div class="form-group">
                 <label class="form-label">Transporte y Comida</label>
                 <div class="input-currency-wrap">
