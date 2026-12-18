@@ -9,49 +9,98 @@
 
   <!-- ═══ Selector de quincena ═══ -->
   <div class="payroll-period-bar">
-    <button type="button" class="icon-btn" (click)="changeMonth(-1)" aria-label="Mes anterior">‹</button>
-    <span class="payroll-period-label">{{ monthNames[month - 1] }} {{ year }}</span>
-    <button type="button" class="icon-btn" (click)="changeMonth(1)" aria-label="Mes siguiente">›</button>
+    <button
+      type="button"
+      class="icon-btn"
+      (click)="changeMonth(-1)"
+      aria-label="Mes anterior">
+      ‹
+    </button>
+
+    <span class="payroll-period-label">
+      {{ monthNames[month - 1] }} {{ year }}
+    </span>
+
+    <button
+      type="button"
+      class="icon-btn"
+      (click)="changeMonth(1)"
+      aria-label="Mes siguiente">
+      ›
+    </button>
 
     <div class="payroll-fortnight-toggle">
-      <button type="button" [class.active]="fortnight === 1" (click)="changeFortnight(1)">1 — 15</button>
-      <button type="button" [class.active]="fortnight === 2" (click)="changeFortnight(2)">16 — fin de mes</button>
+      <button
+        type="button"
+        [class.active]="fortnight === 1"
+        (click)="changeFortnight(1)">
+        1 — 15
+      </button>
+
+      <button
+        type="button"
+        [class.active]="fortnight === 2"
+        (click)="changeFortnight(2)">
+        16 — fin de mes
+      </button>
     </div>
 
     @if (isPaid) {
-      <span class="payroll-status payroll-status--paid">✓ Pagado el {{ period?.paid_at | date:'dd/MM/yyyy' }}</span>
+      <span class="payroll-status payroll-status--paid">
+        ✓ Pagado el {{ period?.paid_at | date:'dd/MM/yyyy' }}
+      </span>
     } @else {
-      <span class="payroll-status payroll-status--open">Abierto</span>
+      <span class="payroll-status payroll-status--open">
+        Abierto
+      </span>
     }
   </div>
 
-  <!-- ═══ Búsqueda ═══ -->
+  <!-- ═══ Barra de herramientas ═══ -->
   <div class="bill-toolbar">
-    <div class="input-icon-wrap bill-search payroll-search">
-      <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    <button
+      type="button"
+      class="btn-filter"
+      (click)="openFilterPanel()">
+
+      <svg
+        viewBox="0 0 24 24"
+        width="16"
+        height="16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2">
+        <path d="M4 6h16M7 12h10m-7 6h4"/>
       </svg>
-      <input type="text" class="form-control has-icon" placeholder="Buscar conductor por nombre o documento…"
-        [(ngModel)]="search" aria-label="Buscar conductor">
-    </div>
+
+      Filtros
+
+      @if (activeFilterCount > 0) {
+        <span class="filter-count">{{ activeFilterCount }}</span>
+      }
+    </button>
   </div>
 
   <!-- ═══ Tabla de conductores ═══ -->
   <section class="table-section">
     <div class="table-wrapper">
+
       <table class="data-table">
         <thead>
           <tr>
+            <th>No. Documento</th>
             <th>Conductor</th>
+            <th>Afiliado</th>
             <th>Días trabajados</th>
             <th class="col-right">Total a pagar</th>
             <th class="col-actions"></th>
           </tr>
         </thead>
+
         <tbody>
           @if (loading) {
             <tr>
-              <td colspan="4">
+              <td colspan="5">
                 <div class="loading-cell">
                   <div class="spinner"></div>
                   <span>Cargando…</span>
@@ -59,40 +108,220 @@
               </td>
             </tr>
           } @else {
+
             @for (d of visibleDrivers; track d.id) {
               <tr>
+                <td>{{ d.document }}</td>
+
                 <td>{{ d.name }}</td>
-                <td class="mono">{{ entryForDriver(d.id)?.days_worked ?? '—' }}</td>
-                <td class="mono col-right">{{ entryForDriver(d.id) ? formatMoney(entryForDriver(d.id)!.total_pay) : '—' }}</td>
+
+                <td>
+                  {{ getAffiliateName(d) || '—' }}
+                </td>
+
+                <td class="mono">
+                  {{ entryForDriver(d.id)?.days_worked ?? '—' }}
+                </td>
+
+                <td class="mono col-right">
+                  {{
+                    entryForDriver(d.id)
+                      ? formatMoney(entryForDriver(d.id)!.total_pay)
+                      : '—'
+                  }}
+                </td>
+
                 <td class="col-actions">
-                  <button type="button" class="btn-filter" (click)="openDriverPayroll(d)">
-                    {{ entryForDriver(d.id) ? (isPaid ? 'Ver' : 'Editar') : 'Generar nómina' }}
+                  <button
+                    type="button"
+                    class="btn-filter"
+                    (click)="openDriverPayroll(d)">
+
+                    {{
+                      entryForDriver(d.id)
+                        ? (isPaid ? 'Ver' : 'Editar')
+                        : 'Generar nómina'
+                    }}
+
                   </button>
                 </td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="4" class="empty-cell">
-                  {{ search ? 'Ningún conductor coincide con la búsqueda.' : 'No hay conductores activos.' }}
+                <td colspan="5" class="empty-cell">
+                  @if (activeFilterCount > 0) {
+                    Ningún conductor coincide con los filtros aplicados.
+                  } @else {
+                    No hay conductores activos.
+                  }
                 </td>
               </tr>
             }
+
           }
         </tbody>
       </table>
+
     </div>
   </section>
 
   <!-- ═══ Confirmar pago ═══ -->
   @if (!loading && entries.length > 0) {
     <div class="payroll-confirm-bar">
-      <span>{{ entries.length }} conductor(es) · <strong>{{ formatMoney(totalPaid) }}</strong></span>
+
+      <span>
+        {{ entries.length }} conductor(es) ·
+        <strong>{{ formatMoney(totalPaid) }}</strong>
+      </span>
+
       @if (!isPaid) {
-        <button type="button" class="bill-action bill-action--primary" (click)="confirmPayment()">
+        <button
+          type="button"
+          class="bill-action bill-action--primary"
+          (click)="confirmPayment()">
+
           Confirmar pago de esta quincena
+
         </button>
       }
+
     </div>
   }
 
 </div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PANEL DE FILTROS
+════════════════════════════════════════════════════════════════ -->
+
+<app-filter-panel
+  [open]="filterOpen"
+  [activeCount]="activeFilterCount"
+  title="Filtros de Nómina"
+  (closed)="closeFilterPanel()"
+  (apply)="applyFilters()"
+  (clear)="clearFilters()">
+
+  <!-- ═══ Conductor ═══ -->
+  <div class="filter-section">
+
+    <div class="filter-section-label">
+      Conductor
+    </div>
+
+    <div class="filter-field">
+      <label class="filter-label">
+        Nombre del conductor
+      </label>
+
+      <div class="input-icon-wrap">
+        <svg
+          class="input-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2">
+
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.35-4.35"/>
+
+        </svg>
+
+        <input
+          type="text"
+          class="form-control has-icon"
+          placeholder="Escribe para buscar un conductor..."
+          [formControl]="conductorFilterCtrl"
+          [matAutocomplete]="autoConductorF">
+      </div>
+
+      <mat-autocomplete
+        #autoConductorF="matAutocomplete"
+        [displayWith]="displayFn('name')"
+        (optionSelected)="onSelectConductor($event.option.value)">
+
+        @for (d of filteredConductores$ | async; track d.id) {
+          <mat-option [value]="d">
+            {{ d.name }} — {{ d.document }}
+          </mat-option>
+        }
+
+      </mat-autocomplete>
+    </div>
+
+  </div>
+
+
+  <!-- ═══ Documento ═══ -->
+  <div class="filter-section">
+
+    <div class="filter-section-label">
+      Identificación
+    </div>
+
+    <div class="filter-field">
+      <label class="filter-label">
+        Número de documento
+      </label>
+
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Número de identificación..."
+        [(ngModel)]="filters.documento">
+    </div>
+
+  </div>
+
+
+  <!-- ═══ Afiliado ═══ -->
+  <div class="filter-section">
+
+    <div class="filter-section-label">
+      Afiliado
+    </div>
+
+    <div class="filter-field">
+      <label class="filter-label">
+        Nombre del afiliado
+      </label>
+
+      <div class="input-icon-wrap">
+        <svg
+          class="input-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2">
+
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.35-4.35"/>
+
+        </svg>
+
+        <input
+          type="text"
+          class="form-control has-icon"
+          placeholder="Escribe para buscar un afiliado..."
+          [formControl]="afiliadoFilterCtrl"
+          [matAutocomplete]="autoAfiliadoF">
+      </div>
+
+      <mat-autocomplete
+        #autoAfiliadoF="matAutocomplete"
+        [displayWith]="displayFn('name')"
+        (optionSelected)="onSelectAfiliado($event.option.value)">
+
+        @for (a of filteredAfiliados$ | async; track a.id) {
+          <mat-option [value]="a">
+            {{ a.name }}
+          </mat-option>
+        }
+
+      </mat-autocomplete>
+    </div>
+
+  </div>
+
+</app-filter-panel>
